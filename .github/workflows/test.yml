@@ -18,3 +18,5 @@ jobs:
       - run: npm test
       - run: npm run test:types
       - run: npm run test:browser
+      - run: npm run demo
+      - run: npm run test:web

@@ -1,8 +1,12 @@
-# Blood UI 0.4
+# Blood UI 0.5
 
 Blood UI connects Blood calculations to ordinary HTML controls. It works without a framework. The optional Preact bindings still use a separate entry point.
 
 [Try the savings goal example](examples/goal.html) from a local HTTP server at the repo root. With Node installed, run `npx serve .` and open `/examples/goal.html`. The example shows which engine loaded. The JavaScript module can be read in [goal.js](examples/goal.js).
+
+## Build a view in Blood
+
+The experimental [ui.web example](web/README.md) puts the savings calculator's model, events, validation, layout and widgets in Blood. A shared JavaScript host connects it to the browser. From a checkout, run `npm ci` and `npm run demo`, then open `dist/savings.html` offline. This optional runtime stays out of the npm package.
 
 ## Reactive controls
 

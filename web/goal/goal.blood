@@ -1,0 +1,115 @@
+namespace preview
+
+const TARGET: u32 = 3000
+const BONUS: u32 = 250
+
+enum Msg { Edit { event: ui.FieldChange }, Saved { amount: u32 }, Bonus, Reset }
+
+@derive(Copy)
+struct Goal {
+    saved: u32 = 900
+    bonus: bool = false
+}
+
+struct Model {
+    input: ui.TextField = ui.TextField { value: "900" }
+    invalid: bool = false
+    goal: Goal = Goal {}
+}
+
+fn edit(move event: ui.FieldChange) -> Msg {
+    .Edit { event: move event }
+}
+
+fn total(s: Goal) -> u32 {
+    s.saved + if s.bonus { BONUS } else { 0 }
+}
+
+fn percent_tenths(amount: u32) -> u32 {
+    (std.num.min(amount, TARGET) * 1000 + TARGET / 2) / TARGET
+}
+
+fn set_saved(mut s: Goal, amount: u32) {
+    s.saved = std.num.min(amount, TARGET)
+}
+
+fn parse_amount(text: str) -> Option<u32> {
+    let n = std.num.parse_u64(text) ?? std.u64.MAX
+    if n > TARGET.to_u64() { .None } else { .Some(n.to_u32()) }
+}
+
+fn update(mut s: Model, move change: Msg) {
+    match change {
+        Msg.Edit { event } => {
+            if s.input.apply_change(event) is .Changed {
+                let value = parse_amount(s.input.value)
+                s.invalid = value.is_none()
+                if value is .Some(n) { set_saved(mut s.goal, n) }
+            }
+        }
+        Msg.Saved { amount } => {
+            set_saved(mut s.goal, amount)
+            s.input.set("${s.goal.saved}")
+            s.invalid = false
+        }
+        Msg.Bonus => s.goal.bonus = !s.goal.bonus
+        Msg.Reset => s = Model {}
+    }
+}
+
+pub fn on(mut s: Model, move change: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    update(mut s, move change)
+    cmds
+}
+
+pub fn draw(s: Model, mut v: ui.View<Msg>) {
+    let width = std.num.max(120.0, v.width() - 40.0)
+    let amount = total(s.goal)
+    let pct = percent_tenths(amount)
+    let accent = ui.Color.from_rgb(0x84e1bf, 1.0)
+    let large = v.style(ui.Style { color: .Some(accent), font: ui.Font.sized(32.0, 0) })
+    let label = v.style(ui.Style { color: .Some(ui.Color.from_rgb(0xe5e7ee, 1.0)), font: ui.Font.sized(15.0, 0) })
+    let padded = v.style(ui.Style { pad: ui.Insets.all(20.0) })
+    let button = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(0x364043, 1.0)), color: .Some(accent), radius: 8.0 })
+    v.col("goal", ui.Box { style: padded, gap: 12.0 }) { mut v =>
+        v.text("percent", "${pct / 10}.${pct % 10}% saved", large)
+        v.describe_live_polite()
+        ui.kit.progress_bar(mut v, "progress", pct.to_f32() / 1000.0, width, .Dark)
+        let summary = if amount >= TARGET { "Goal reached" } else { "EUR ${TARGET - amount} to go" }
+        v.text("remaining", summary, label)
+        let prompt = if s.invalid { "Enter 0 to 3000 whole euros" } else { "Already saved (EUR)" }
+        v.text("balance", prompt, label)
+        ui.kit.field(mut v, "amount", "Amount saved", s.input, .Dark, edit)
+        ui.kit.slider(mut v, "saved", "Already saved in euros", s.goal.saved.to_f32(),
+            ui.kit.SliderSpec { max: TARGET.to_f32(), step: 1.0, width: width }, .Dark,
+            |n| Msg.Saved { amount: n.to_u32() })
+        ui.kit.switch(mut v, "bonus", "Include a EUR $BONUS bonus", s.goal.bonus, Msg.Bonus, .Dark)
+        v.button_box("reset", "Reset", .Fill, .Fixed { pt: 40.0 }, button, Msg.Reset)
+    }
+}
+
+test "updates and reset" {
+    let s = Goal {}
+    assert percent_tenths(total(s)) == 300
+    set_saved(mut s, 1500)
+    s.bonus = true
+    assert total(s) == 1750
+    assert percent_tenths(total(s)) == 583
+    s = Goal {}
+    assert total(s) == 900
+    assert !s.bonus
+}
+
+test "saturate at the goal" {
+    let s = Goal {}
+    set_saved(mut s, std.u32.MAX)
+    s.bonus = true
+    assert percent_tenths(total(s)) == 1000
+}
+
+test "validate whole euros" {
+    assert parse_amount("1500") == .Some(1500)
+    assert parse_amount("3001").is_none()
+    assert parse_amount("-1").is_none()
+    assert parse_amount("").is_none()
+}
