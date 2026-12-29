@@ -1,0 +1,49 @@
+namespace controls
+
+// An event targets one field. Presets and reset are handled by the parent.
+@derive(Copy)
+pub struct Change {
+    key: u32
+    value: u32
+}
+
+pub fn number(event: Change, key: u32, current: u32, maximum: u32) -> u32 {
+    if event.key == key { std.num.min(event.value, maximum) } else { current }
+}
+
+pub fn switch_value(event: Change, key: u32, current: bool) -> bool {
+    if event.key == key { event.value != 0 } else { current }
+}
+
+// A fixed-width chart with a leading and trailing series.
+@derive(Copy)
+pub struct Split {
+    count: u32
+    boundary: u32
+    first: u32
+    second: u32
+}
+
+pub fn series(chart: Split, index: u32) -> u32 {
+    if index < chart.boundary { 0 } else { 1 }
+}
+
+pub fn column(chart: Split, index: u32) -> u32 {
+    if index >= chart.count { return 0 }
+    if series(chart, index) == 0 { chart.first } else { chart.second }
+}
+
+test "only the targeted field changes" {
+    let e = Change { key: 1, value: 30 }
+    assert number(e, 1, 0, 24) == 24
+    assert number(e, 2, 4, 24) == 4
+    assert switch_value(e, 1, false)
+    assert !switch_value(e, 2, false)
+}
+
+test "chart boundaries" {
+    let c = Split { count: 3, boundary: 1, first: 7, second: 2 }
+    assert column(c, 0) == 7
+    assert column(c, 1) == 2
+    assert column(c, 3) == 0
+}

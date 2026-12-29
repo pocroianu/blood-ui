@@ -1,8 +1,12 @@
-# Blood UI 0.5
+# Blood UI 0.6
 
 Blood UI connects Blood calculations to ordinary HTML controls. It works without a framework. The optional Preact bindings still use a separate entry point.
 
 [Try the savings goal example](examples/goal.html) from a local HTTP server at the repo root. With Node installed, run `npx serve .` and open `/examples/goal.html`. The example shows which engine loaded. The JavaScript module can be read in [goal.js](examples/goal.js).
+
+## Blood components with native HTML
+
+[Calculator components](components/README.md) pair a Blood reducer with HTML fields, choices, switches, charts and formatted outputs. [Wattmeter](https://github.com/pocroianu/wattmeter) uses this route for sites with strict script policies.
 
 ## Build a view in Blood
 
