@@ -1,8 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {createElement as h} from 'react'
-import {renderToStaticMarkup as render} from 'react-dom/server'
 import * as ui from './index.js'
 import * as js from './core.js'
 const wasm = (await WebAssembly.instantiate(readFileSync('core.wasm'))).instance.exports
@@ -23,10 +21,6 @@ test('control boundaries',()=>{
   assert.equal(js.toggle(1,0),0)
   assert.equal(js.tween(13,17,1000),17)
 })
-test('accessible components render without a browser',()=>{
-  assert.match(render(h(ui.BarChart,{values:[10,5],label:'Power'})),/height:50%/)
-  assert.match(render(h(ui.Switch,{label:'Test',checked:true})),/aria-checked="true"/)
-  assert.match(render(h(ui.NumberSliderInput,{label:'Rate',step:.001,max:10,value:1.3})),/progress:13%/)
-  assert.match(render(h(ui.Button,null,'Reset')),/type="button"/)
-  assert.match(render(h(ui.Counter,{value:7})),/>7</)
+test('bindings load without a browser or framework',()=>{
+  for (const key of ['slider','switchControl','barChart']) assert.equal(typeof ui[key],'function')
 })

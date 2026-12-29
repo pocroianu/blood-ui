@@ -1,31 +1,13 @@
-# @pocroianu/blood-ui
+# Blood UI 0.2
 
-Experimental Blood controls for React 18+ using the [shared UI stylesheet](https://github.com/pocroianu/ui). See [Wattmeter](https://pocroianu.net/wattmeter/) for a working integration.
+Framework-free controls used by [Wattmeter](https://pocroianu.net/wattmeter/). Blood provides integer snapping, scaling, switch state and easing. The browser adapter binds native elements and updates the DOM. The static JS target is generated from Blood through WebAssembly and Binaryen, so no dynamic compilation is required at runtime.
 
-Blood owns fixed-point slider snapping, switch transitions, chart scaling and counter easing. React owns DOM events, focus, formatting and accessibility. The package imports static JavaScript compiled from Blood via WebAssembly with Binaryen. It works under script-src 'self' without dynamic compilation. Low-level consumers can import @pocroianu/blood-ui/core or load core.wasm themselves.
+Version 0.2 replaces the React API. Existing applications can keep using commit e3dd8b6. Import slider, switchControl and barChart from @pocroianu/blood-ui and import @pocroianu/blood-ui/styles.css for the shared theme. Use native buttons and outputs. See Wattmeter's index.html and app.js for markup and usage.
 
-Install with `npm install github:pocroianu/blood-ui github:pocroianu/ui`.
+- slider(root, callback) binds a text and range input and returns a setter. Values are integer ticks from zero to max (up to 400000). data-factor converts ticks to display units and data-unit labels the value.
+- switchControl(button, callback) binds a role=switch button with a thumb child and returns a setter.
+- barChart(root, count) returns a function accepting integer values (0 to 400000), a class function and an accessible label.
 
-```jsx
-import { useState } from 'react'
-import { NumberSliderInput, Switch, Button, Counter, BarChart } from '@pocroianu/blood-ui'
-import '@pocroianu/ui/styles.css'
+Run npm ci and npm test. To regenerate core.js and core.wasm from main.blood, run npm run build with Blood 0.0.26 on PATH (or set BLOOD) and uvx for Zig 0.15.2. The LLVM extraction depends on that compiler version. Test after rebuilding. The optional CLI accepts three integers and keeps input branches reachable.
 
-export function Shift() {
-  const [hours, setHours] = useState(8)
-  const [enabled, setEnabled] = useState(true)
-  return <>
-    <NumberSliderInput label="Hours" value={hours} max={24} onChange={setHours} />
-    <Switch label="Enabled" checked={enabled} onCheckedChange={setEnabled} />
-    <Counter value={enabled ? hours : 0} />
-    <BarChart values={[hours, 24-hours]} label="Active and idle hours" className="hours" barClass={()=> 'column'} />
-    <Button onClick={()=>setHours(8)}>Reset</Button>
-  </>
-}
-```
-
-Set the chart container height and column background in CSS. Sliders accept a span up to 4,000 with up to three decimal places and a step dividing the span. Chart samples are integers from 0 to 400,000. Counters accept integers from 0 to 4,000,000. Use duration={0} for exact instantaneous readouts. Controls are controlled by their parent.
-
-## Building
-
-Use Node 24+, npm ci and npm test. The generated core.js and core.wasm are committed. Regenerate with npm run build followed by npm test after editing main.blood. The build requires Blood 0.0.26 (BLOOD or PATH) and uvx for Zig 0.15.2. The build script extracts the four integer functions from Blood LLVM IR, so compiler upgrades require verification. The CLI entry accepts three integer arguments to keep all control paths reachable. CI tests both generated targets without installing Blood.
+styles.css is the MIT-licensed stylesheet from pocroianu/ui at ce38030. See UI-LICENSE.

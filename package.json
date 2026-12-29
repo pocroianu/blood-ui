@@ -1,29 +1,27 @@
 {
   "name": "@pocroianu/blood-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Blood UI primitives with React bindings and a static JavaScript target",
+  "description": "Framework-free Blood controls and native DOM bindings",
   "exports": {
     ".": "./index.js",
     "./core": "./core.js",
-    "./core.wasm": "./core.wasm"
+    "./core.wasm": "./core.wasm",
+    "./styles.css": "./styles.css"
   },
   "files": [
     "index.js",
     "core.js",
     "core.wasm",
-    "main.blood"
+    "main.blood",
+    "styles.css",
+    "UI-LICENSE"
   ],
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test.mjs"
   },
-  "peerDependencies": {
-    "react": ">=18"
-  },
   "devDependencies": {
-    "binaryen": "^134.0.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "binaryen": "^134.0.0"
   }
 }
