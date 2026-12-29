@@ -2,4 +2,5 @@ Package {
     name: "blood_ui"
     version: "0.1.0"
     entry: "blood_ui.main"
+    ffi: Ffi { symbols: ["snap","toggle","scale","tween"] }
 }

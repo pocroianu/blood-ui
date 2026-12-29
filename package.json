@@ -1,6 +1,6 @@
 {
   "name": "@pocroianu/blood-ui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Framework-free Blood controls and native DOM bindings",
   "exports": {
@@ -8,7 +8,9 @@
     "./core": "./core.js",
     "./core.wasm": "./core.wasm",
     "./styles.css": "./styles.css",
-    "./preact": "./preact/index.js"
+    "./preact": "./preact/index.js",
+    "./reactive": "./reactive.js",
+    "./wasm": "./wasm.js"
   },
   "files": [
     "index.js",
@@ -18,15 +20,24 @@
     "styles.css",
     "UI-LICENSE",
     "preact",
-    "core.d.ts"
+    "core.d.ts",
+    "reactive.js",
+    "reactive.d.ts",
+    "wasm.js",
+    "wasm.d.ts",
+    "index.d.ts",
+    "examples"
   ],
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test.mjs",
-    "build:bindings": "tsc"
+    "test": "node --test test.mjs reactive.test.mjs",
+    "build:bindings": "tsc",
+    "test:browser": "node --test browser.test.mjs",
+    "test:types": "tsc --noEmit --strict --lib es2020,dom index.d.ts"
   },
   "devDependencies": {
     "binaryen": "^134.0.0",
+    "playwright-core": "^1.59.1",
     "preact": "^10.29.8",
     "typescript": "^5.9.3"
   },

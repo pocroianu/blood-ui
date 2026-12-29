@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Savings goal | Blood UI</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    body { margin:0; background:var(--pui-bg); color:var(--pui-ink); font-family:var(--pui-font) }
+    main { max-width:30rem; margin:4rem auto; padding:1rem }
+    section { display:grid; gap:1.25rem }
+    output { font-size:2rem; font-weight:600 }
+    progress { width:100%; accent-color:var(--pui-accent) }
+    footer, small { color:var(--pui-muted); font-size:.875rem }
+    footer { display:flex; justify-content:space-between; align-items:center }
+  </style>
+</head>
+<body class="pui-root" data-theme="system">
+  <main>
+    <h1>Save &euro;3,000</h1>
+    <section class="pui-card pui-card-normal pui-nums">
+      <output id="result" aria-live="polite"></output>
+      <progress aria-label="Savings goal" max="10000"></progress>
+      <div id="amount" class="pui-slider-field" data-unit="EUR">
+        <label for="saved">Already saved</label>
+        <div class="pui-input-box"><span class="pui-affix">&euro;</span><input id="saved" type="text" inputmode="numeric"></div>
+        <div class="pui-range-wrap"><input type="range" min="0" max="3000" step="10" aria-label="Already saved in euros"></div>
+      </div>
+      <div class="pui-switch-row">
+        <label for="bonus">Include a &euro;250 bonus</label>
+        <button id="bonus" class="pui-switch" type="button" role="switch" aria-checked="false"><span class="pui-switch-thumb"></span></button>
+      </div>
+      <footer><small id="engine"></small><button class="pui-btn pui-btn-outline pui-btn-sm" type="button" id="reset">Reset</button></footer>
+    </section>
+  </main>
+  <script type="module" src="./goal.js"></script>
+</body>
+</html>

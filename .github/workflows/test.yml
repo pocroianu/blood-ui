@@ -16,3 +16,5 @@ jobs:
       - run: npm run build:bindings
       - run: git diff --exit-code -- preact
       - run: npm test
+      - run: npm run test:types
+      - run: npm run test:browser
