@@ -1,0 +1,53 @@
+namespace blood_ui
+
+// All control coordinates are nonnegative, bounded integers.
+fn snap(value: u32, limit: u32, step: u32) -> u32 {
+    if step == 0 { return 0 }
+    let top = limit / step
+    if value >= limit { return top * step }
+    let ticks = (value + step / 2) / step
+    if ticks > top { top * step } else { ticks * step }
+}
+
+fn toggle(state: u32, disabled: u32) -> u32 {
+    if disabled != 0 { state } else if state == 0 { 1 } else { 0 }
+}
+
+// Basis points, for range tracks and columns.
+fn scale(value: u32, peak: u32) -> u32 {
+    if peak == 0 { return 0 }
+    if value >= peak { return 10000 }
+    (value * 10000 + peak / 2) / peak
+}
+
+// Ease out from a to b. t is elapsed thousandths of the duration.
+fn tween(a: u32, b: u32, t: u32) -> u32 {
+    if t >= 1000 { return b }
+    let remaining = (1000 - t) * (1000 - t) / 1000
+    if a > b { b + (a - b) * remaining / 1000 }
+    else { b - (b - a) * remaining / 1000 }
+}
+
+// Keep all input paths reachable when emitting standalone LLVM IR.
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 3 {
+            let a = std.num.parse_u64(args[0])?.to_u32()
+            let b = std.num.parse_u64(args[1])?.to_u32()
+            let c = std.num.parse_u64(args[2])?.to_u32()
+            let x = snap(a,b,c)
+            let y = scale(a,b)
+            let z = toggle(a,b)
+            let w = tween(a,b,c)
+            std.sys.Stdio.write_out("${x} ${y} ${z} ${w}")?
+        }
+    }
+}
+
+test "half step rounds up" { assert snap(6, 12, 4) == 8 }
+test "disabled switch" { assert toggle(1, 1) == 1 }
+test "empty chart" { assert scale(0, 0) == 0 }
+test "descending motion" { assert tween(100, 0, 500) == 25 }
+
+
