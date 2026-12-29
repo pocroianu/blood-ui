@@ -13,4 +13,6 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - run: npm run build:bindings
+      - run: git diff --exit-code -- preact
       - run: npm test
