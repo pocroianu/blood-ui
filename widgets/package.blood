@@ -3,6 +3,6 @@ Package {
     src: "."
     version: "0.1.0"
     deps: [
-        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "15916ef202e633e0b68c9644eb7fd8569e973ff7", path: "pkg/web" } }
+        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "e55d96a5e75dc954c0399b0d4ae46aca5ea60e64", path: "pkg/web" } }
     ]
 }
