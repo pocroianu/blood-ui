@@ -1,0 +1,169 @@
+namespace widgets
+
+@derive(Eq, Show)
+priv enum TestMsg {
+    Theme(str)
+    Click
+    SliderInput(i64)
+    SliderCommit(i64)
+    Seg(web.ui.SegmentedEvent)
+    Dlg(web.ui.Dialog.Event)
+    Pop(web.ui.Popover.Event)
+}
+
+priv fn on_theme(mode: str) -> TestMsg { .Theme(mode.clone()) }
+
+test "theme normalization and theme_selector SSR" {
+    assert theme_value("light") == "light"
+    assert theme_value("dark") == "dark"
+    assert theme_value("corrupt") == "system"
+
+    let html = web.render_view<TestMsg>() { v =>
+        theme_selector(mut v, "dark", ThemeLabels { title: "Temă", light: "Zi", dark: "Noapte", system: "Auto" }, on_theme)
+    }
+    assert html.contains("pui-theme-toggle")
+    assert html.contains("data-bw-value=\"dark\"")
+    assert html.contains("aria-pressed=\"true\"")
+    assert html.contains("Noapte")
+}
+
+test "button, badge, switch and card SSR" {
+    let html = web.render_view<TestMsg>() { v =>
+        card(mut v, "Summary", "Monthly view") { v =>
+            badge(mut v, "Active", .Positive, true)
+            button(mut v, "save", "Save", .Click, ButtonOptions { variant: .Outline, size: .Sm, pending: true })
+            switch_control(mut v, "tax", "Include tax", true, false, .Click)
+        }
+    }
+    assert html.contains("pui-card-title")
+    assert html.contains("pui-badge-solid")
+    assert html.contains("data-pui-tone=\"positive\"")
+    assert html.contains("pui-btn-sm pui-btn-outline")
+    assert html.contains("aria-busy=\"true\"")
+    assert html.contains("role=\"switch\"")
+    assert html.contains("aria-checked=\"true\"")
+    assert html.contains("pui-switch-thumb")
+}
+
+test "comparison math, tones, zero-percent omission and ResultPanel SSR" {
+    assert result_tone("positive") == "positive"
+    assert result_tone("destructive") == "destructive"
+    assert result_tone("other") == "neutral"
+
+    let inc = compare_values(6500i64, 5850i64)
+    assert inc.delta == 650i64
+    assert inc.has_ratio
+    assert inc.ratio_tenths_pct == 111i64
+    assert format_tenths_percent(inc.ratio_tenths_pct) == "+11,1 %"
+    assert change_tone(inc.delta, .Higher) == "positive"
+    assert change_tone(inc.delta, .Lower) == "destructive"
+
+    let tiny = compare_values(10002i64, 10000i64)
+    assert tiny.delta == 2i64
+    assert !tiny.has_ratio
+    assert format_tenths_percent(tiny.ratio_tenths_pct) == ""
+
+    assert format_share_css(585i64) == "0.585"
+    assert format_share_css(-10i64) == "0"
+    assert format_share_css(1500i64) == "1"
+
+    let html = web.render_view<TestMsg>() { v =>
+        result_panel(
+            mut v,
+            "Net pay",
+            "6.500 lei",
+            585i64,
+            { v => action_button(mut v, "pin", "Pin", false, .Click) },
+            { v => result_change(mut v, "+650 lei (+11,1 %)", "vs. standard", "positive", true) },
+            { v => result_fact(mut v, "Gross", "10.000 lei") },
+        )
+    }
+    assert html.contains("pui-result")
+    assert html.contains("--pui-share: 0.585")
+    assert html.contains("pui-result-change pui-nums")
+    assert html.contains("data-fade=\"\"")
+    assert html.contains("pui-result-delta")
+    assert html.contains("data-pui-tone=\"positive\"")
+    assert html.contains("+650 lei (+11,1 %)")
+    assert html.contains("vs. standard")
+}
+
+test "slider clamping, snapping, progress and SSR" {
+    assert slider_clamp(-5i64, 0i64, 100i64) == 0i64
+    assert slider_clamp(250i64, 0i64, 100i64) == 100i64
+    assert slider_snap(127i64, 0i64, 1000i64, 50i64) == 150i64
+    assert slider_snap(124i64, 0i64, 1000i64, 50i64) == 100i64
+    assert slider_progress_css(250i64, 0i64, 1000i64) == "25%"
+    assert slider_progress_css(333i64, 0i64, 1000i64) == "33.3%"
+    assert parse_slider_i64(" 4250 ", 0i64) == 4250i64
+    assert parse_slider_i64("abc", 99i64) == 99i64
+
+    let presets: Vec<SliderPreset> = [
+        SliderPreset { value: 3000i64, label: "3.000" },
+        SliderPreset { value: 5000i64, label: "5.000" },
+    ]
+    let html = web.render_view<TestMsg>() { v =>
+        number_slider(
+            mut v,
+            "gross",
+            5000i64,
+            SliderConfig { min: 1000i64, max: 9000i64, step: 100i64, label: "Gross salary", value_text: "5.000 lei" },
+            presets,
+            { n => .SliderInput(n) },
+            { n => .SliderCommit(n) },
+        )
+    }
+    assert html.contains("pui-slider")
+    assert html.contains("pui-range")
+    assert html.contains("--pui-progress: 50%")
+    assert html.contains("aria-valuetext=\"5.000 lei\"")
+    assert html.contains("pui-chip")
+    assert html.contains("aria-pressed=\"true\"")
+}
+
+test "segmented, tabs, scroll_table, dialog and popover SSR and transitions" {
+    let items: Vec<web.ui.SegmentedItem> = [
+        web.ui.SegmentedItem { value: "std", label: "Standard" },
+        web.ui.SegmentedItem { value: "it", label: "IT", disabled: true },
+        web.ui.SegmentedItem { value: "con", label: "Constructions" },
+    ]
+    let c = web.Cmds.new<TestMsg>()
+    let next = segmented_step(
+        items,
+        .Key { index: 0u64, event: web.KeyEvent { key: "ArrowRight" }, group: web.Id.root().child("reg") },
+        mut c,
+    )
+    assert next == .Some(2u64)
+
+    let nav_html = web.render_view<TestMsg>() { v =>
+        segmented(mut v, "reg", "Regime", items, 0u64, false, { move ev => .Seg(move ev) })
+        tabs(mut v, "views", "Views", items, 2u64, false, { move ev => .Seg(move ev) })
+        scroll_table(mut v, "Annual filings", "9rem") { v =>
+            v.el("tr") { v => v.el("td") { v => v.text("2025") } }
+        }
+    }
+    assert nav_html.contains("pui-segments")
+    assert nav_html.contains("pui-tabs-list pui-scroll-cue-x")
+    assert nav_html.contains("pui-table-view pui-scroll-cue-x")
+    assert nav_html.contains("data-layout=\"scroll\"")
+    assert nav_html.contains("--pui-sticky-col: 9rem")
+
+    let dlg = web.ui.Dialog.new()
+    let dlg_id = web.Id.root().child("help")
+    dlg.show_modal(dlg_id, mut c)
+    assert dlg.is_open()
+    assert dlg.step(.RequestClose(dlg_id), mut c)
+    assert !dlg.is_open()
+
+    let pop = web.ui.Popover.new()
+    let overlay_html = web.render_view<TestMsg>() { v =>
+        let _ = dialog(dlg, mut v, "help", "Methodology", "Tax basis", "Close", { move ev => .Dlg(move ev) }) { v =>
+            v.text("Details")
+        }
+        let _ = popover(pop, mut v, "info", "Info", .Top, { ev => .Pop(ev) }, { v => v.text("?") }, { v => v.text("Note") })
+    }
+    assert overlay_html.contains("pui-dialog")
+    assert overlay_html.contains("aria-modal=\"true\"")
+    assert overlay_html.contains("popover=\"auto\"")
+    assert overlay_html.contains("data-side=\"top\"")
+}

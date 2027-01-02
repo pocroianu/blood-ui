@@ -1,94 +1,60 @@
-# Blood UI 0.6
+# Blood UI 1.0
 
-Blood UI connects Blood calculations to ordinary HTML controls. It works without a framework. The optional Preact bindings still use a separate entry point.
+Pure Blood + [Blood Web](https://github.com/anomalyco/blood-web) UI widgets layered over [`@pocroianu/ui`](https://github.com/pocroianu/ui) design tokens and component styles. Zero custom JavaScript runtime, zero FFI, `caps: []`.
 
-[Try the savings goal example](examples/goal.html) from a local HTTP server at the repo root. With Node installed, run `npx serve .` and open `/examples/goal.html`. The example shows which engine loaded. The JavaScript module can be read in [goal.js](examples/goal.js).
+## Install
 
-## Blood components with native HTML
+1. Install `@pocroianu/ui` and `@pocroianu/blood-ui` from Git, then import `@pocroianu/blood-ui/controls.css` after `@pocroianu/ui/styles.css`.
+2. Add `node_modules/@pocroianu/blood-ui/widgets` as a Blood `.Path` dependency named `widgets` in your Blood Web package, pinned to the matching Blood Web revision in [widgets/package.blood](widgets/package.blood).
 
-[Calculator components](components/README.md) pair a Blood reducer with HTML fields, choices, switches, charts and formatted outputs. [Wattmeter](https://github.com/pocroianu/wattmeter) uses this route for sites with strict script policies.
+```blood
+Package {
+    name: "my_app"
+    src: "."
+    deps: [
+        Dep { name: "widgets", source: .Path { path: "../node_modules/@pocroianu/blood-ui/widgets" } },
+        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "e55d96a5e75dc954c0399b0d4ae46aca5ea60e64", path: "pkg/web" } }
+    ]
+}
+```
 
-## Build a view in Blood
+## Widgets
 
-The experimental [ui.web example](web/README.md) puts the savings calculator's model, events, validation, layout and widgets in Blood. A shared JavaScript host connects it to the browser. From a checkout, run `npm ci` and `npm run demo`, then open `dist/savings.html` offline. This optional runtime stays out of the npm package.
+All widgets live in the `widgets` namespace under [widgets/](widgets/) and compose directly with `web.View<M>` and `web.ui` primitives:
 
-## Blood Web widgets
-
-Import `@pocroianu/blood-ui/controls.css` after the PUI base stylesheet. Blood UI's standalone styles already include these rules. The theme group supports pressed buttons and radio buttons with `data-mode` or `data-bw-value` set to light, dark or system.
-
-Use `.bui-nav` for section links, `.bui-search` on a PUI input box, `.bui-shortcuts` for suggested searches and `.bui-table` for numeric tables.
-
-Add `node_modules/@pocroianu/blood-ui/widgets` as a workspace member and a Blood path dependency named `widgets` relative to the app package. The package uses the Blood Web revision in [its manifest](widgets/package.blood). Run `blood pkg lock` in the workspace. From the library checkout run `blood test --engine vm` in widgets.
+- **Chrome & controls** ([widgets/controls.blood](widgets/controls.blood)): `THEME_KEY`, `theme_value`, `ThemeLabels`, `theme_selector`, `button`, `action_button`, `copy_button`, `badge`, `card`, `empty_state`, `switch_control`.
+- **Financial results & receipts** ([widgets/result.blood](widgets/result.blood)): `compare_values`, `change_tone`, `result_tone`, `format_tenths_percent`, `result_panel`, `result_fact`, `result_change`, `stat_card`, `metric_strip`, `meter`, `breakdown_bar`.
+- **Sliders & presets** ([widgets/slider.blood](widgets/slider.blood)): `slider_clamp`, `slider_snap`, `slider_progress_css`, `parse_slider_i64`, `slider_chip`, `number_slider`.
+- **Navigation & scroll cues** ([widgets/navigation.blood](widgets/navigation.blood)): `segmented`, `tabs`, `segmented_step` (powered by `web.ui.segmented` with roving tabindex and arrow/Home/End navigation), `scroll_table` (`.pui-scroll-cue-x` + sticky first column).
+- **Native overlays** ([widgets/overlays.blood](widgets/overlays.blood)): `dialog` (native `<dialog>` via `web.ui.Dialog` with focus trap, Escape, and focus restoration) and `popover` (native `[popover]` via `web.ui.Popover`).
 
 ```blood
 priv fn choose_theme(value: str) -> Msg { .Theme(value.clone()) }
 
-// Inside the app view
+// Inside a Blood Web view
 widgets.theme_selector(mut v, s.theme, widgets.ThemeLabels {}, choose_theme)
-widgets.action_button(mut v, "refresh", "Refresh", s.pending, .Refresh)
-widgets.copy_button(mut v, "copy", "Copy", s.feedback, s.copied, .Copy)
-widgets.result_change(mut v, "+650 lei (+11,1 %)", "vs. standard regime", "positive", false)
+widgets.result_panel(
+    mut v,
+    "Net pay",
+    "6.500 lei",
+    585i64,
+    { v => widgets.action_button(mut v, "pin", "Pin", false, .TogglePin) },
+    { v => widgets.result_change(mut v, "+650 lei (+11,1 %)", "vs. standard", "positive", false) },
+    { v => widgets.result_fact(mut v, "Gross", "10.000 lei") },
+)
 ```
 
-Pass translated ThemeLabels as needed. The app owns clipboard commands, feedback timing and storage. Normalize stored values with `widgets.theme_value` and use `widgets.THEME_KEY` for the default Blood Web preference.
+## CSS layer
 
-## Reactive controls
-
-```html
-<input id="gross" type="number" step="1">
-<output id="annual"></output>
-```
-
-```js
-import { signal, computed, mount, bindInput, bindText } from '@pocroianu/blood-ui/reactive'
-
-const gross = signal(2000)
-const annual = computed(() => gross.value * 12)
-const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' })
-
-const dispose = mount(use => {
-  use(bindInput(document.querySelector('#gross'), gross))
-  use(bindText(document.querySelector('#annual'), annual, euro.format))
-})
-// Call dispose() when removing this component.
-```
-
-- `signal(initial)` exposes a writable `.value`. Assign a new value to notify subscribers. Mutating a nested property in place does not notify them.
-- `computed(read)` caches a pure calculation and tracks the signals read on each branch. Read it via `.value`. A changed dependency invalidates subscribers even if the derived result is equal.
-- `effect(fn)` runs immediately and synchronously on changes. Return a cleanup function to release resources before reruns and disposal. Keep reads synchronous.
-- `batch(fn)` groups synchronous writes. Reads see current values and pending effects run once at the outer boundary unless they trigger further writes.
-- `mount(use => ...)` groups disposers in reverse registration order. Register effects, bindings, child mounts and `on(element, event, listener)` with `use`. Call the returned function on teardown.
-- `bindInput` supports text, checkbox, range and number inputs. Match the signal type to the control. Empty numbers revert on blur. Use `bindSlider` for paired inputs, formatting, clamping and snapping.
-
-## Native Wasm or static JavaScript
-
-The four functions in [main.blood](main.blood) use Blood's own export ABI. The compiler builds a freestanding WebAssembly library without host imports. Binaryen removes unrelated runtime exports and generates the static JS fallback from the same module. Browser events, dependency tracking and DOM updates live in JavaScript.
-
-```js
-import { bindSlider, signal, loadCore } from '@pocroianu/blood-ui'
-import url from '@pocroianu/blood-ui/core.wasm?url&no-inline' // Vite asset URL
-import '@pocroianu/blood-ui/styles.css'
-
-const { core, engine } = await loadCore(url, { onFallback: console.warn })
-const saved = signal(900)
-const dispose = bindSlider(document.querySelector('#amount'), saved, core)
-```
-
-Pass a trusted module URL. If fetching or instantiation fails, the loader returns the generated JavaScript implementation. For a strict script policy that blocks Wasm, skip the loader and omit the core argument. This avoids a blocked request and console warning. The default controls work synchronously. Import `/wasm` alone to load the numerical functions without importing the DOM adapter.
-
-Our native DOM adapter is independent of upstream [ui.web](https://github.com/anomalyco/blood/tree/dev/pkg/ui/web), which provides a browser host for Blood applications using a rendered surface.
-
-## Controls
-
-- `bindSlider(root, signal, core?)` binds a text input and a range input. Use integer ticks, a span from 1 to 400000 evenly divisible by step, and an optional positive data-factor to convert ticks to display units. Use data-unit for the accessible range label. See the example for markup.
-- `bindSwitch(button, signal, core?)` binds a boolean signal to a role=switch button with a thumb child.
-- Existing `slider(root, callback, core?)` and `switchControl(button, callback, core?)` return setters. Call `setter.dispose()` to remove listeners and stop animations.
-- `barChart(root, count, core?)` returns a function accepting integer values from 0 to 400000, a bar class function and an accessible label.
+[controls.css](controls.css) layers on top of `@pocroianu/ui/styles.css` with Blood Web rules for `.pui-theme-toggle`, `.bui-nav`, `.bui-search`, `.bui-shortcuts`, `.bui-table`, `.bui-copy`, `.bui-segments`, `.bui-tabs`, `.bui-dialog`, and `.bui-popover`.
 
 ## Development
 
-Run `npm ci`, `npm test`, `npm run test:types` and `npm run test:browser` with Chrome installed. Set BROWSERS to chrome,firefox,webkit to include the matching Playwright binaries.
+With Blood 0.0.30 installed:
 
-After changing main.blood run `npm run build` with Blood 0.0.26, a Wasm-capable Clang and wasm-ld. Set BLOOD, BLOOD_CC and BLOOD_WASM_LD to executable paths if needed. The build checks and lints Blood, runs VM tests and compiles the browser module. Commit both generated files. Normal installs require no Blood toolchain.
+```sh
+cd widgets
+blood test --engine vm
+```
 
-Import the optional Preact 10 bindings from `@pocroianu/blood-ui/preact`. After editing bindings run `npm run build:bindings` and commit the compiled preact directory. Styles and the original Preact component designs come from the MIT-licensed pocroianu/ui project. See UI-LICENSE.
+Legacy JavaScript/Preact/Wasm-math consumers remain pinned to earlier commit SHAs in Git history (`fea822fa`). Styles come from the MIT-licensed `@pocroianu/ui` project; see [UI-LICENSE](UI-LICENSE).

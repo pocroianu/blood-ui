@@ -1,4 +1,4 @@
-name: Check controls
+name: Check Blood Web widgets
 on: [push, pull_request]
 permissions:
   contents: read
@@ -9,14 +9,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: 24
-      - run: npm ci
-      - run: npm run build:bindings
-      - run: git diff --exit-code -- preact
-      - run: npm test
-      - run: npm run test:types
-      - run: npm run test:browser
-      - run: npm run demo
-      - run: npm run test:web
+      - name: Install Blood 0.0.30
+        run: |
+          curl -fsSL -o /tmp/blood.tar.gz https://github.com/anomalyco/blood/releases/download/v0.0.30/blood-0.0.30-linux-x86_64.tar.gz
+          echo "634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab  /tmp/blood.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/blood
+          tar -xzf /tmp/blood.tar.gz -C /tmp/blood
+          echo "/tmp/blood/bin" >> "$GITHUB_PATH"
+      - name: Run Blood VM tests
+        working-directory: widgets
+        run: blood test --engine vm

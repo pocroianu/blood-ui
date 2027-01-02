@@ -162,3 +162,88 @@
   .bui-shortcuts { gap: .35rem; font-size: .8rem }
   .bui-shortcuts a { padding-inline: .55rem }
 }
+
+/* Bridge web.ui headless classes onto @pocroianu/ui tokens */
+.bui-segments .bw-segmented__item {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: var(--pui-muted);
+  font: 600 .84rem/1.2 var(--pui-font);
+  padding: .42rem .85rem;
+  min-height: 2.15rem;
+  border-radius: calc(var(--pui-radius-md) - 2px);
+  cursor: pointer;
+}
+.bui-segments .bw-segmented__item[data-state=selected] {
+  background: var(--pui-paper);
+  color: var(--pui-ink);
+  box-shadow: var(--pui-shadow-sm), inset 0 0 0 1px var(--pui-line);
+}
+.bui-tabs .bw-segmented__item {
+  position: relative;
+  flex: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--pui-muted);
+  font: 600 .88rem/1.2 var(--pui-font);
+  padding: .55rem .9rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+.bui-tabs .bw-segmented__item[data-state=selected] {
+  color: var(--pui-accent);
+  border-bottom-color: currentColor;
+}
+.bui-dialog {
+  padding: 0;
+  border: 1px solid var(--pui-line);
+  border-radius: var(--pui-radius-lg);
+  background: var(--pui-paper);
+  color: var(--pui-ink);
+  box-shadow: var(--pui-shadow-md);
+  max-width: min(32rem, calc(100vw - 2rem));
+  width: 100%;
+}
+.bui-dialog .bw-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem .75rem;
+  border-bottom: 1px solid var(--pui-line);
+}
+.bui-dialog .bw-dialog__title { margin: 0; font: 700 1.05rem/1.25 var(--pui-font) }
+.bui-dialog .bw-dialog__description { margin: 0; padding: .75rem 1.25rem 0; color: var(--pui-muted); font-size: .9rem }
+.bui-dialog .bw-dialog__body { padding: 1rem 1.25rem 1.25rem }
+.bui-dialog .bw-dialog__close {
+  border: 1px solid var(--pui-line);
+  border-radius: var(--pui-radius-sm);
+  background: var(--pui-paper);
+  color: var(--pui-ink);
+  min-width: 2rem;
+  min-height: 2rem;
+  font: 600 1.1rem/1 var(--pui-font);
+  cursor: pointer;
+}
+.bui-popover {
+  padding: .75rem .9rem;
+  border: 1px solid var(--pui-line);
+  border-radius: var(--pui-radius-md);
+  background: var(--pui-paper);
+  color: var(--pui-ink);
+  box-shadow: var(--pui-shadow-md);
+  font-size: .88rem;
+}
+.bui-segments .bw-segmented__item:focus-visible,
+.bui-tabs .bw-segmented__item:focus-visible,
+.bui-dialog .bw-dialog__close:focus-visible {
+  outline: 2px solid var(--pui-focus);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .bui-segments .bw-segmented__item,
+  .bui-tabs .bw-segmented__item,
+  .bui-dialog .bw-dialog__close { min-height: 44px }
+}

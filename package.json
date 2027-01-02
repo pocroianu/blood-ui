@@ -1,63 +1,22 @@
 {
   "name": "@pocroianu/blood-ui",
-  "version": "0.6.0",
+  "version": "1.0.0",
   "type": "module",
-  "description": "Framework-free Blood controls and native DOM bindings",
+  "license": "MIT",
+  "description": "Pure Blood Web UI widgets layered over @pocroianu/ui styles",
+  "repository": "github:pocroianu/blood-ui",
   "exports": {
-    ".": "./index.js",
-    "./core": "./core.js",
-    "./core.wasm": "./core.wasm",
-    "./styles.css": "./styles.css",
-    "./preact": "./preact/index.js",
-    "./reactive": "./reactive.js",
-    "./wasm": "./wasm.js",
-    "./controls.css": "./controls.css",
-    "./components": "./components/dom.js"
+    "./controls.css": "./controls.css"
   },
   "files": [
-    "index.js",
-    "core.js",
-    "core.wasm",
-    "main.blood",
-    "styles.css",
     "controls.css",
     "widgets/*.blood",
+    "widgets/package.blood",
+    "widgets/package.lock",
     "UI-LICENSE",
-    "preact",
-    "core.d.ts",
-    "reactive.js",
-    "reactive.d.ts",
-    "wasm.js",
-    "wasm.d.ts",
-    "index.d.ts",
-    "examples",
-    "components/dom.js",
-    "components/package.blood",
-    "components/model.blood"
+    "README.md"
   ],
   "scripts": {
-    "build": "node build.mjs",
-    "test": "node --test test.mjs reactive.test.mjs components.test.mjs",
-    "build:bindings": "tsc",
-    "test:browser": "node --test browser.test.mjs",
-    "test:types": "tsc --noEmit --strict --lib es2020,dom index.d.ts",
-    "build:web": "node web/build.mjs",
-    "test:web": "node --test web/browser.test.mjs",
-    "demo": "node web/offline.mjs"
-  },
-  "devDependencies": {
-    "binaryen": "^134.0.0",
-    "esbuild": "^0.28.2",
-    "playwright-core": "^1.59.1",
-    "preact": "^10.29.8",
-    "typescript": "^5.9.3"
-  },
-  "peerDependencies": {
-    "preact": "^10.26.0"
-  },
-  "peerDependenciesMeta": {
-    "preact": {
-      "optional": true
-    }
+    "test": "blood test --engine vm"
   }
 }

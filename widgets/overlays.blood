@@ -1,0 +1,52 @@
+namespace widgets
+
+/// PUI-styled native `<dialog>` powered by `web.ui.Dialog` (`showModal()`, native focus trap, Escape, focus restore).
+pub fn dialog<M: std.Storable>(
+    d: web.ui.Dialog,
+    mut v: web.View<M>,
+    key: str,
+    title: str,
+    description: str,
+    close_label: str,
+    send: (move web.ui.Dialog.Event) -> M,
+    body: (mut web.View<M>) -> (),
+) -> web.Id {
+    d.draw(
+        mut v,
+        key,
+        send,
+        web.ui.Dialog.Options {
+            title,
+            description,
+            class: "pui-dialog bui-dialog",
+            close_label,
+        },
+        body,
+    )
+}
+
+/// PUI-styled native `[popover]` powered by `web.ui.Popover` (native top layer + light-dismiss).
+pub fn popover<M: std.Storable>(
+    p: web.ui.Popover,
+    mut v: web.View<M>,
+    key: str,
+    label: str,
+    side: web.ui.Popover.Side,
+    send: (web.ui.Popover.Event) -> M,
+    trigger: (mut web.View<M>) -> (),
+    panel: (mut web.View<M>) -> (),
+) -> web.Id {
+    p.draw(
+        mut v,
+        key,
+        send,
+        web.ui.Popover.Options {
+            side,
+            label,
+            class: "bui-popover",
+            trigger_class: "pui-btn pui-btn-sm pui-btn-outline",
+        },
+        trigger,
+        panel,
+    )
+}

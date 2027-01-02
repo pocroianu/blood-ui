@@ -1,0 +1,203 @@
+namespace widgets
+
+@derive(Copy, Eq, Show)
+pub enum Better {
+    Higher
+    Lower
+    Neutral
+}
+
+impl Default for Better {
+    fn default() -> Self { .Neutral }
+}
+
+/// Exact integer comparison between a rounded value and baseline.
+/// `ratio_tenths_pct` stores tenths of a percent (e.g. `111` = `+11.1%`).
+@derive(Copy, Eq, Show)
+pub struct Comparison {
+    pub delta: i64
+    pub has_ratio: bool
+    pub ratio_tenths_pct: i64
+}
+
+pub fn compare_values(current: i64, baseline: i64) -> Comparison {
+    let delta = current - baseline
+    if baseline == 0i64 {
+        return Comparison { delta, has_ratio: false, ratio_tenths_pct: 0i64 }
+    }
+    let abs_base = if baseline < 0i64 { 0i64 - baseline } else { baseline }
+    let abs_delta = if delta < 0i64 { 0i64 - delta } else { delta }
+    let tenths_abs = (abs_delta * 1000i64 + abs_base / 2i64) / abs_base
+    let signed_tenths = if delta < 0i64 { 0i64 - tenths_abs } else { tenths_abs }
+    Comparison { delta, has_ratio: tenths_abs > 0i64, ratio_tenths_pct: signed_tenths }
+}
+
+pub fn change_tone(delta: i64, better: Better) -> str {
+    if delta == 0i64 { return "neutral" }
+    match better {
+        .Higher => if delta > 0i64 { "positive" } else { "destructive" },
+        .Lower => if delta < 0i64 { "positive" } else { "destructive" },
+        .Neutral => "neutral",
+    }
+}
+
+pub fn result_tone(raw: str) -> str {
+    match raw {
+        "positive" => "positive",
+        "destructive" => "destructive",
+        _ => "neutral",
+    }
+}
+
+/// Formats `ratio_tenths_pct` (e.g. `111` -> `"+11,1 %"`, `-543` -> `"-54,3 %"`).
+pub fn format_tenths_percent(tenths: i64, decimal_sep: str = ",") -> str {
+    if tenths == 0i64 { return "" }
+    let sign = if tenths > 0i64 { "+" } else { "-" }
+    let abs_t = if tenths < 0i64 { 0i64 - tenths } else { tenths }
+    let whole = abs_t / 10i64
+    let frac = abs_t % 10i64
+    if frac == 0i64 {
+        "${sign}${whole} %"
+    } else {
+        "${sign}${whole}${decimal_sep}${frac} %"
+    }
+}
+
+/// Clamps `share_thousandths` (0..1000 representing 0.000..1.000) into CSS `--pui-share`.
+pub fn format_share_css(share_thousandths: i64) -> str {
+    let clamped = if share_thousandths < 0i64 {
+        0i64
+    } else if share_thousandths > 1000i64 {
+        1000i64
+    } else {
+        share_thousandths
+    }
+    let whole = clamped / 1000i64
+    let rem = clamped % 1000i64
+    if rem == 0i64 {
+        "${whole}"
+    } else if rem < 10i64 {
+        "${whole}.00${rem}"
+    } else if rem < 100i64 {
+        "${whole}.0${rem}"
+    } else {
+        "${whole}.${rem}"
+    }
+}
+
+/// The one dark surface on a page holding its main answer (`.pui-result`).
+/// `share_thousandths` runs from `0` to `1000` (0.000 to 1.000) to turn the engraving.
+pub fn result_panel<M: std.Storable>(
+    mut v: web.View<M>,
+    label: str,
+    value: str,
+    share_thousandths: i64,
+    action: (mut web.View<M>) -> (),
+    context: (mut web.View<M>) -> (),
+    facts: (mut web.View<M>) -> (),
+) {
+    let turn = format_share_css(share_thousandths)
+    v.section(class: "pui-result") { v =>
+        v.attr("data-slot", "result-panel")
+        v.attr("style", "--pui-share: ${turn}")
+        v.div(class: "pui-result-head") { v =>
+            v.span(class: "pui-result-label") { v => v.text(label) }
+            action(mut v)
+        }
+        v.el("strong", class: "pui-result-value pui-nums") { v => v.text(value) }
+        v.div(class: "pui-result-context") { v => context(mut v) }
+        v.el("dl", class: "pui-result-facts pui-nums") { v => facts(mut v) }
+    }
+}
+
+pub fn result_fact<M: std.Storable>(mut v: web.View<M>, label: str, value: str) {
+    v.div() { v =>
+        v.el("dt") { v => v.text(label) }
+        v.el("dd") { v => v.text(value) }
+    }
+}
+
+/// Persistent change receipt inside `result_panel`'s context slot.
+pub fn result_change<M: std.Storable>(mut v: web.View<M>, delta: str, against: str, tone: str, fade: bool) {
+    v.span(class: "pui-result-change pui-nums") { v =>
+        v.attr("data-slot", "result-change")
+        if fade { v.attr("data-fade", "") }
+        if delta.is_empty() {
+            v.text(against.clone())
+        } else {
+            v.el("strong", class: "pui-result-delta") { v =>
+                v.attr("data-pui-tone", result_tone(tone.clone()))
+                v.text(delta.clone())
+            }
+            if !against.is_empty() {
+                v.text(" ${against}")
+            }
+        }
+    }
+}
+
+pub fn stat_card<M: std.Storable>(mut v: web.View<M>, label: str, value: str, hint: str = "") {
+    v.div(class: "pui-stat") { v =>
+        v.span(class: "pui-stat-label") { v => v.text(label) }
+        v.el("strong", class: "pui-stat-value pui-nums") { v => v.text(value) }
+        if !hint.is_empty() {
+            v.span(class: "pui-stat-hint") { v => v.text(hint) }
+        }
+    }
+}
+
+pub fn metric_strip<M: std.Storable>(mut v: web.View<M>, body: (mut web.View<M>) -> ()) {
+    v.div(class: "pui-metrics") { v => body(mut v) }
+}
+
+/// Horizontal fill meter (`percent_tenths` from `0` to `1000`, representing `0.0%` to `100.0%`).
+pub fn meter<M: std.Storable>(mut v: web.View<M>, label: str, percent_tenths: i64) {
+    let clamped = if percent_tenths < 0i64 {
+        0i64
+    } else if percent_tenths > 1000i64 {
+        1000i64
+    } else {
+        percent_tenths
+    }
+    let whole = clamped / 10i64
+    let frac = clamped % 10i64
+    let pct_str = if frac == 0i64 { "${whole}%" } else { "${whole}.${frac}%" }
+    v.div(class: "pui-meter", role: "meter", label: label) { v =>
+        v.attr("aria-valuemin", "0")
+        v.attr("aria-valuemax", "100")
+        v.attr("aria-valuenow", "${whole}")
+        v.span(class: "pui-meter-fill") { v =>
+            v.attr("style", "width: ${pct_str}")
+        }
+    }
+}
+
+pub struct BreakdownItem {
+    pub label: str
+    pub value: str
+    pub share_tenths: i64
+    pub tone: str = "accent"
+}
+
+pub fn breakdown_bar<M: std.Storable>(mut v: web.View<M>, label: str, items: [BreakdownItem]) {
+    v.div(class: "pui-breakdown", role: "img", label: label) { v =>
+        for i in 0..items.len() {
+            let it = items[i]
+            let clamped = if it.share_tenths < 0i64 {
+                0i64
+            } else if it.share_tenths > 1000i64 {
+                1000i64
+            } else {
+                it.share_tenths
+            }
+            let whole = clamped / 10i64
+            let frac = clamped % 10i64
+            let pct = if frac == 0i64 { "${whole}%" } else { "${whole}.${frac}%" }
+            v.span(class: "pui-breakdown-seg") { v =>
+                v.attr("data-pui-tone", it.tone.clone())
+                v.attr("style", "width: ${pct}")
+                v.attr("title", "${it.label}: ${it.value}")
+            }
+        }
+    }
+}

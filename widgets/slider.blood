@@ -1,0 +1,133 @@
+namespace widgets
+
+pub struct SliderConfig {
+    pub min: i64 = 0i64
+    pub max: i64 = 100i64
+    pub step: i64 = 1i64
+    pub label: str = ""
+    pub value_text: str = ""
+}
+
+pub struct SliderPreset {
+    pub value: i64
+    pub label: str
+}
+
+pub fn slider_clamp(value: i64, min: i64, max: i64) -> i64 {
+    if max <= min { return min }
+    if value < min { min } else if value > max { max } else { value }
+}
+
+pub fn slider_snap(value: i64, min: i64, max: i64, step: i64) -> i64 {
+    let clamped = slider_clamp(value, min, max)
+    if step <= 1i64 { return clamped }
+    let offset = clamped - min
+    let steps = (offset + step / 2i64) / step
+    slider_clamp(min + steps * step, min, max)
+}
+
+/// Computes `--pui-progress` percentage in tenths (`0..1000`) for a slider value.
+pub fn slider_progress_tenths(value: i64, min: i64, max: i64) -> i64 {
+    if max <= min { return 0i64 }
+    let clamped = slider_clamp(value, min, max)
+    let span = max - min
+    ((clamped - min) * 1000i64 + span / 2i64) / span
+}
+
+pub fn slider_progress_css(value: i64, min: i64, max: i64) -> str {
+    let tenths = slider_progress_tenths(value, min, max)
+    let whole = tenths / 10i64
+    let frac = tenths % 10i64
+    if frac == 0i64 { "${whole}%" } else { "${whole}.${frac}%" }
+}
+
+/// Parses an integer value from a range input event string, falling back to `fallback`.
+pub fn parse_slider_i64(raw: str, fallback: i64) -> i64 {
+    let s = raw.trim()
+    if s.is_empty() { return fallback }
+    let neg = s.byte(0u64) == '-'
+    let start: u64 = if neg || s.byte(0u64) == '+' { 1u64 } else { 0u64 }
+    if start >= s.len() { return fallback }
+    let acc: i64 = 0i64
+    let saw_digit = false
+    for i in start..s.len() {
+        let b = s.byte(i)
+        if b >= '0' && b <= '9' {
+            acc = acc * 10i64 + (b - '0').to_i64()
+            saw_digit = true
+        } else {
+            return fallback
+        }
+    }
+    if !saw_digit { return fallback }
+    if neg { 0i64 - acc } else { acc }
+}
+
+pub fn slider_chip<M: std.Clone + std.Storable>(
+    mut v: web.View<M>,
+    label: str,
+    active: bool,
+    message: M,
+) {
+    v.el("button", class: "pui-chip") { v =>
+        v.attr("type", "button")
+        v.attr("aria-pressed", if active { "true" } else { "false" })
+        v.on_click(message.clone())
+        v.text(label)
+    }
+}
+
+/// Pure Blood Web slider control styled with `@pocroianu/ui` (`.pui-slider`, `.pui-range`, `.pui-chip`).
+pub fn number_slider<M: std.Storable>(
+    mut v: web.View<M>,
+    key: str,
+    value: i64,
+    config: SliderConfig,
+    presets: [SliderPreset],
+    on_input: (i64) -> M,
+    on_commit: (i64) -> M,
+) {
+    let clamped = slider_snap(value, config.min, config.max, config.step)
+    let pct = slider_progress_css(clamped, config.min, config.max)
+    let val_str = "${clamped}"
+    let min_v = config.min
+    let max_v = config.max
+    let step_v = config.step
+    v.div(key: key, class: "pui-slider") { v =>
+        v.el("input", key: "range", class: "pui-range", label: config.label) { v =>
+            v.attr("type", "range")
+            v.attr("min", "${min_v}")
+            v.attr("max", "${max_v}")
+            v.attr("step", "${step_v}")
+            v.attr("value", val_str.clone())
+            v.value(val_str.clone())
+            v.attr("style", "--pui-progress: ${pct}")
+            if !config.value_text.is_empty() {
+                v.attr("aria-valuetext", config.value_text)
+            }
+            v.on(web.INPUT) { ev =>
+                let next = slider_snap(parse_slider_i64(ev.value, clamped), min_v, max_v, step_v)
+                .Some(on_input(next))
+            }
+            v.on(web.CHANGE) { ev =>
+                let next = slider_snap(parse_slider_i64(ev.value, clamped), min_v, max_v, step_v)
+                .Some(on_commit(next))
+            }
+        }
+        if !presets.is_empty() {
+            v.div(class: "pui-presets") { v =>
+                for i in 0..presets.len() {
+                    let p = presets[i]
+                    let pv = slider_snap(p.value, min_v, max_v, step_v)
+                    let preset_key = "preset-${i}"
+                    v.el("button", key: preset_key, class: "pui-chip") { v =>
+                        v.attr("type", "button")
+                        v.attr("aria-pressed", if clamped == pv { "true" } else { "false" })
+                        v.on_click(on_commit(pv))
+                        v.text(p.label)
+                    }
+                }
+            }
+        }
+    }
+}

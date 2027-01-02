@@ -1,0 +1,89 @@
+namespace widgets
+
+/// PUI-styled segmented control powered by `web.ui.segmented` (roving tabindex + arrow/Home/End).
+pub fn segmented<M: std.Storable>(
+    mut v: web.View<M>,
+    key: str,
+    label: str,
+    items: [web.ui.SegmentedItem],
+    selected: u64,
+    disabled: bool,
+    send: (move web.ui.SegmentedEvent) -> M,
+) {
+    web.ui.segmented(
+        mut v,
+        key,
+        items,
+        selected,
+        web.ui.SegmentedOptions {
+            label,
+            class: "pui-segments bui-segments",
+            role: .RadioGroup,
+            wrap: .Wrap,
+            disabled,
+        },
+        send,
+    )
+}
+
+/// PUI-styled tablist powered by `web.ui.segmented` with pure-CSS horizontal scroll-edge cue.
+pub fn tabs<M: std.Storable>(
+    mut v: web.View<M>,
+    key: str,
+    label: str,
+    items: [web.ui.SegmentedItem],
+    selected: u64,
+    disabled: bool,
+    send: (move web.ui.SegmentedEvent) -> M,
+) {
+    web.ui.segmented(
+        mut v,
+        key,
+        items,
+        selected,
+        web.ui.SegmentedOptions {
+            label,
+            class: "pui-tabs-list pui-scroll-cue-x bui-tabs",
+            role: .TabList,
+            wrap: .Wrap,
+            disabled,
+        },
+        send,
+    )
+}
+
+/// Handles segmented/tab selection and keyboard navigation via `web.ui.segmented_step`.
+pub fn segmented_step<M>(
+    items: [web.ui.SegmentedItem],
+    move event: web.ui.SegmentedEvent,
+    mut c: web.Cmds<M>,
+    disabled: bool = false,
+) -> Option<u64> {
+    web.ui.segmented_step(
+        items,
+        move event,
+        mut c,
+        web.ui.SegmentedOptions { disabled },
+    )
+}
+
+/// Scrollable PUI data table wrapper with pure-CSS horizontal scroll-edge cue and sticky first column.
+pub fn scroll_table<M: std.Storable>(
+    mut v: web.View<M>,
+    label: str,
+    sticky_col: str,
+    body: (mut web.View<M>) -> (),
+) {
+    v.div(class: "pui-table-wrap") { v =>
+        v.attr("data-layout", "scroll")
+        v.div(class: "pui-table-view pui-scroll-cue-x", role: "region", label: label) { v =>
+            v.attr("tabindex", "0")
+            if !sticky_col.is_empty() {
+                v.attr("style", "--pui-sticky-col: ${sticky_col}")
+            }
+            v.el("table", class: "pui-table bui-table") { v =>
+                body(mut v)
+            }
+        }
+    }
+}

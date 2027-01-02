@@ -32,8 +32,73 @@ pub fn theme_selector<M: std.Storable>(mut v: web.View<M>, selected: str, labels
     }
 }
 
-test "unknown theme follows the system" {
-    assert theme_value("corrupt") == "system"
+@derive(Copy, Eq, Show)
+pub enum ButtonVariant {
+    Primary
+    Secondary
+    Outline
+    Ghost
+    Destructive
+}
+
+impl Default for ButtonVariant {
+    fn default() -> Self { .Primary }
+}
+
+pub fn ButtonVariant.class(variant: ButtonVariant) -> str {
+    match variant {
+        .Primary => "pui-btn-primary",
+        .Secondary => "pui-btn-secondary",
+        .Outline => "pui-btn-outline",
+        .Ghost => "pui-btn-ghost",
+        .Destructive => "pui-btn-destructive",
+    }
+}
+
+@derive(Copy, Eq, Show)
+pub enum ButtonSize {
+    Sm
+    Md
+    Lg
+}
+
+impl Default for ButtonSize {
+    fn default() -> Self { .Md }
+}
+
+pub fn ButtonSize.class(size: ButtonSize) -> str {
+    match size {
+        .Sm => "pui-btn-sm",
+        .Md => "pui-btn-md",
+        .Lg => "pui-btn-lg",
+    }
+}
+
+pub struct ButtonOptions {
+    pub variant: ButtonVariant = .Primary
+    pub size: ButtonSize = .Md
+    pub disabled: bool = false
+    pub pending: bool = false
+    pub class: str = ""
+}
+
+pub fn button<M: std.Clone + std.Storable>(
+    mut v: web.View<M>,
+    key: str,
+    label: str,
+    message: M,
+    options: ButtonOptions = ButtonOptions {},
+) {
+    let cls = "pui-btn ${options.size.class()} ${options.variant.class()}"
+    v.el("button", key: key, id: key, class: cls, disabled: options.disabled || options.pending) { v =>
+        if !options.class.is_empty() { v.class(options.class) }
+        v.attr("type", "button")
+        if options.pending {
+            v.attr("aria-busy", "true")
+        }
+        v.on_click(message.clone())
+        v.text(label)
+    }
 }
 
 pub fn action_button<M: std.Clone + std.Storable>(mut v: web.View<M>, key: str, label: str, pending: bool, message: M) {
@@ -58,33 +123,83 @@ pub fn copy_button<M: std.Clone + std.Storable>(mut v: web.View<M>, key: str, la
     }
 }
 
-pub fn result_tone(raw: str) -> str {
-    match raw {
-        "positive" => "positive",
-        "destructive" => "destructive",
-        _ => "neutral",
+@derive(Copy, Eq, Show)
+pub enum BadgeTone {
+    Neutral
+    Accent
+    Positive
+    Warning
+    Destructive
+}
+
+impl Default for BadgeTone {
+    fn default() -> Self { .Neutral }
+}
+
+pub fn BadgeTone.as_str(t: BadgeTone) -> str {
+    match t {
+        .Neutral => "neutral",
+        .Accent => "accent",
+        .Positive => "positive",
+        .Warning => "warning",
+        .Destructive => "destructive",
     }
 }
 
-pub fn result_change<M: std.Storable>(mut v: web.View<M>, delta: str, against: str, tone: str, fade: bool) {
-    v.el("span", class: "pui-result-change pui-nums") { v =>
-        if fade { v.attr("data-fade", "") }
-        if delta.is_empty() {
-            v.text(against.clone())
-        } else {
-            v.el("strong", class: "pui-result-delta") { v =>
-                v.attr("data-pui-tone", result_tone(tone.clone()))
-                v.text(delta.clone())
+pub fn badge<M: std.Storable>(mut v: web.View<M>, text: str, tone: BadgeTone = .Neutral, solid: bool = false) {
+    let cls = if solid { "pui-badge pui-badge-solid" } else { "pui-badge pui-badge-subtle" }
+    v.span(class: cls) { v =>
+        v.attr("data-pui-tone", tone.as_str())
+        v.text(text)
+    }
+}
+
+pub fn card<M: std.Storable>(
+    mut v: web.View<M>,
+    title: str,
+    description: str,
+    body: (mut web.View<M>) -> (),
+) {
+    v.section(class: "pui-card") { v =>
+        if !title.is_empty() || !description.is_empty() {
+            v.div(class: "pui-card-head") { v =>
+                if !title.is_empty() {
+                    v.h2(class: "pui-card-title") { v => v.text(title) }
+                }
+                if !description.is_empty() {
+                    v.p(class: "pui-card-desc") { v => v.text(description) }
+                }
             }
-            if !against.is_empty() {
-                v.text(" ${against}")
-            }
+        }
+        v.div(class: "pui-card-body") { v =>
+            body(mut v)
         }
     }
 }
 
-test "unknown result tone falls back to neutral" {
-    assert result_tone("positive") == "positive"
-    assert result_tone("destructive") == "destructive"
-    assert result_tone("other") == "neutral"
+pub fn empty_state<M: std.Storable>(mut v: web.View<M>, title: str, detail: str) {
+    v.div(class: "pui-empty") { v =>
+        if !title.is_empty() {
+            v.p(class: "pui-empty-title") { v => v.text(title) }
+        }
+        if !detail.is_empty() {
+            v.p(class: "pui-empty-desc") { v => v.text(detail) }
+        }
+    }
+}
+
+pub fn switch_control<M: std.Clone + std.Storable>(
+    mut v: web.View<M>,
+    key: str,
+    label: str,
+    checked: bool,
+    disabled: bool,
+    toggle: M,
+) {
+    v.el("button", key: key, id: key, class: "pui-switch", role: "switch", label: label, disabled: disabled) { v =>
+        v.attr("type", "button")
+        v.attr("aria-checked", if checked { "true" } else { "false" })
+        v.on_click(toggle.clone())
+        v.span(class: "pui-switch-thumb") { _v => () }
+    }
 }
