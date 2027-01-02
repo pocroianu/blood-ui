@@ -200,6 +200,7 @@ pub fn switch_control<M: std.Clone + std.Storable>(
     v.el("button", key: key, id: key, class: "pui-switch", role: "switch", label: label, disabled: disabled) { v =>
         v.attr("type", "button")
         v.attr("aria-checked", if checked { "true" } else { "false" })
+        v.attr("data-state", if checked { "checked" } else { "unchecked" })
         v.on_click(toggle.clone())
         v.span(class: "pui-switch-thumb") { _v => () }
     }
