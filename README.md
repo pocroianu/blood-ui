@@ -27,6 +27,7 @@ priv fn choose_theme(value: str) -> Msg { .Theme(value.clone()) }
 widgets.theme_selector(mut v, s.theme, widgets.ThemeLabels {}, choose_theme)
 widgets.action_button(mut v, "refresh", "Refresh", s.pending, .Refresh)
 widgets.copy_button(mut v, "copy", "Copy", s.feedback, s.copied, .Copy)
+widgets.result_change(mut v, "+650 lei (+11,1 %)", "vs. standard regime", "positive", false)
 ```
 
 Pass translated ThemeLabels as needed. The app owns clipboard commands, feedback timing and storage. Normalize stored values with `widgets.theme_value` and use `widgets.THEME_KEY` for the default Blood Web preference.

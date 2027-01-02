@@ -57,3 +57,34 @@ pub fn copy_button<M: std.Clone + std.Storable>(mut v: web.View<M>, key: str, la
         v.text(if feedback.is_empty() { label.clone() } else { feedback.clone() })
     }
 }
+
+pub fn result_tone(raw: str) -> str {
+    match raw {
+        "positive" => "positive",
+        "destructive" => "destructive",
+        _ => "neutral",
+    }
+}
+
+pub fn result_change<M: std.Storable>(mut v: web.View<M>, delta: str, against: str, tone: str, fade: bool) {
+    v.el("span", class: "pui-result-change pui-nums") { v =>
+        if fade { v.attr("data-fade", "") }
+        if delta.is_empty() {
+            v.text(against.clone())
+        } else {
+            v.el("strong", class: "pui-result-delta") { v =>
+                v.attr("data-pui-tone", result_tone(tone.clone()))
+                v.text(delta.clone())
+            }
+            if !against.is_empty() {
+                v.text(" ${against}")
+            }
+        }
+    }
+}
+
+test "unknown result tone falls back to neutral" {
+    assert result_tone("positive") == "positive"
+    assert result_tone("destructive") == "destructive"
+    assert result_tone("other") == "neutral"
+}
