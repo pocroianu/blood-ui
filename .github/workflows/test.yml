@@ -15,7 +15,10 @@ jobs:
           echo "634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab  /tmp/blood.tar.gz" | sha256sum -c -
           mkdir -p /tmp/blood
           tar -xzf /tmp/blood.tar.gz -C /tmp/blood
-          echo "/tmp/blood/bin" >> "$GITHUB_PATH"
+          BLOOD_BIN=$(dirname "$(find /tmp/blood -name blood -type f | head -n 1)")
+          echo "$BLOOD_BIN" >> "$GITHUB_PATH"
       - name: Run Blood VM tests
         working-directory: widgets
-        run: blood test --engine vm
+        run: |
+          blood pkg fetch
+          blood test --engine vm
