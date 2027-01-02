@@ -1,3 +1,4 @@
+@import "./controls.css";
 /* @pocroianu/ui design tokens — editorial fintech light & dark system */
 :root,
 [data-theme="light"],
@@ -290,48 +291,6 @@ body {
 }
 
 /* Theme Toggle */
-.pui-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border-radius: var(--pui-radius-pill);
-  background-color: var(--pui-soft);
-  border: 1px solid var(--pui-line);
-  gap: 2px;
-}
-
-.pui-theme-option {
-  position: relative;
-  border: 0;
-  background: transparent;
-  color: var(--pui-muted);
-  font-family: var(--pui-font);
-  font-size: 0.8rem;
-  font-weight: 500;
-  padding: 0.3rem 0.65rem;
-  border-radius: var(--pui-radius-pill);
-  cursor: pointer;
-  transition: color 140ms var(--pui-ease);
-}
-
-.pui-theme-option[data-active="true"] {
-  color: var(--pui-ink);
-}
-
-.pui-theme-pill {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--pui-radius-pill);
-  background-color: var(--pui-paper);
-  border: 1px solid var(--pui-line);
-  box-shadow: var(--pui-shadow-sm);
-}
-
-.pui-theme-label {
-  position: relative;
-  z-index: 1;
-}
-
 /* Buttons */
 .pui-btn {
   display: inline-flex;

@@ -1,0 +1,59 @@
+﻿namespace widgets
+
+pub const THEME_KEY: str = "bw:data-theme"
+
+pub fn theme_value(raw: str) -> str {
+    match raw {
+        "light" => "light",
+        "dark" => "dark",
+        _ => "system",
+    }
+}
+
+pub struct ThemeLabels {
+    pub title: str = "Theme"
+    pub light: str = "Light"
+    pub dark: str = "Dark"
+    pub system: str = "System"
+}
+
+pub fn theme_selector<M: std.Storable>(mut v: web.View<M>, selected: str, labels: ThemeLabels, change: fn(str) -> M) {
+    v.el("div", class: "pui-theme-toggle", role: "group", label: labels.title) { v =>
+        for mode in ["light", "dark", "system"] {
+            let label = match mode { "light" => labels.light.clone(), "dark" => labels.dark.clone(), _ => labels.system.clone(), }
+            v.el("button", class: "pui-theme-option") { v =>
+                v.attr("type", "button")
+                v.attr("data-bw-value", mode)
+                v.attr("aria-pressed", if mode == selected { "true" } else { "false" })
+                v.on_click(change(mode.clone()))
+                v.text(label)
+            }
+        }
+    }
+}
+
+test "unknown theme follows the system" {
+    assert theme_value("corrupt") == "system"
+}
+
+pub fn action_button<M: std.Clone + std.Storable>(mut v: web.View<M>, key: str, label: str, pending: bool, message: M) {
+    v.el("button", id: key, class: "pui-btn pui-btn-md pui-btn-outline") { v =>
+        v.attr("type", "button")
+        if pending {
+            v.attr("disabled", "")
+            v.attr("aria-busy", "true")
+        }
+        v.on_click(message.clone())
+        v.text(label)
+    }
+}
+
+pub fn copy_button<M: std.Clone + std.Storable>(mut v: web.View<M>, key: str, label: str, feedback: str, copied: bool, message: M) {
+    v.el("button", id: key, class: "pui-btn pui-btn-sm pui-btn-secondary bui-copy") { v =>
+        v.attr("type", "button")
+        v.attr("aria-live", "polite")
+        v.on_click(message.clone())
+        if copied { v.attr("data-bw-copied", "1") }
+        v.text(if feedback.is_empty() { label.clone() } else { feedback.clone() })
+    }
+}

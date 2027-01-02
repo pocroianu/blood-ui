@@ -11,6 +11,7 @@
     "./preact": "./preact/index.js",
     "./reactive": "./reactive.js",
     "./wasm": "./wasm.js",
+    "./controls.css": "./controls.css",
     "./components": "./components/dom.js"
   },
   "files": [
@@ -19,6 +20,8 @@
     "core.wasm",
     "main.blood",
     "styles.css",
+    "controls.css",
+    "widgets/*.blood",
     "UI-LICENSE",
     "preact",
     "core.d.ts",

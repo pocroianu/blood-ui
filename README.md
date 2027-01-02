@@ -12,6 +12,25 @@ Blood UI connects Blood calculations to ordinary HTML controls. It works without
 
 The experimental [ui.web example](web/README.md) puts the savings calculator's model, events, validation, layout and widgets in Blood. A shared JavaScript host connects it to the browser. From a checkout, run `npm ci` and `npm run demo`, then open `dist/savings.html` offline. This optional runtime stays out of the npm package.
 
+## Blood Web widgets
+
+Import `@pocroianu/blood-ui/controls.css` after the PUI base stylesheet. Blood UI's standalone styles already include these rules. The theme group supports pressed buttons and radio buttons with `data-mode` or `data-bw-value` set to light, dark or system.
+
+Use `.bui-nav` for section links, `.bui-search` on a PUI input box, `.bui-shortcuts` for suggested searches and `.bui-table` for numeric tables.
+
+Add `node_modules/@pocroianu/blood-ui/widgets` as a workspace member and a Blood path dependency named `widgets` relative to the app package. The package uses the Blood Web revision in [its manifest](widgets/package.blood). Run `blood pkg lock` in the workspace. From the library checkout run `blood test --engine vm` in widgets.
+
+```blood
+priv fn choose_theme(value: str) -> Msg { .Theme(value.clone()) }
+
+// Inside the app view
+widgets.theme_selector(mut v, s.theme, widgets.ThemeLabels {}, choose_theme)
+widgets.action_button(mut v, "refresh", "Refresh", s.pending, .Refresh)
+widgets.copy_button(mut v, "copy", "Copy", s.feedback, s.copied, .Copy)
+```
+
+Pass translated ThemeLabels as needed. The app owns clipboard commands, feedback timing and storage. Normalize stored values with `widgets.theme_value` and use `widgets.THEME_KEY` for the default Blood Web preference.
+
 ## Reactive controls
 
 ```html

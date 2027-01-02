@@ -25,6 +25,15 @@ for (const engine of (process.env.BROWSERS || 'chrome').split(',')) {
         assert.equal(await page.textContent('#engine'), allow ? 'Blood / WebAssembly' : 'Blood / JavaScript')
         const result = async (expected) =>
           assert.equal(await page.textContent('#result'), expected + '% saved')
+        for (const width of [360, 1280]) {
+          await page.setViewportSize({ width, height: 800 })
+          await page.click('[data-mode=dark]')
+          assert.equal(await page.getAttribute('body', 'data-theme'), 'dark')
+          assert.equal(await page.getAttribute('[data-mode=dark]', 'aria-pressed'), 'true')
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+          await page.click('[data-mode=system]')
+        }
+        assert.equal(await page.textContent('#remaining'), '€2,100')
         await result('30.0')
         await page.fill('#saved', '1496')
         await page.press('#saved', 'Enter')

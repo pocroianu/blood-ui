@@ -5,22 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Savings goal | Blood UI</title>
   <link rel="stylesheet" href="../styles.css">
-  <style>
-    body { margin:0; background:var(--pui-bg); color:var(--pui-ink); font-family:var(--pui-font) }
-    main { max-width:30rem; margin:4rem auto; padding:1rem }
-    section { display:grid; gap:1.25rem }
-    output { font-size:2rem; font-weight:600 }
-    progress { width:100%; accent-color:var(--pui-accent) }
-    footer, small { color:var(--pui-muted); font-size:.875rem }
-    footer { display:flex; justify-content:space-between; align-items:center }
-  </style>
+  <link rel="stylesheet" href="./goal.css">
 </head>
 <body class="pui-root" data-theme="system">
   <main>
-    <h1>Save &euro;3,000</h1>
-    <section class="pui-card pui-card-normal pui-nums">
-      <output id="result" aria-live="polite"></output>
+    <header>
+      <strong>Blood UI</strong>
+      <div class="pui-theme-toggle" role="group" aria-label="Theme">
+        <button class="pui-theme-option" data-mode="light">Light</button>
+        <button class="pui-theme-option" data-mode="dark">Dark</button>
+        <button class="pui-theme-option" data-mode="system">System</button>
+      </div>
+    </header>
+    <h1>Savings goal</h1>
+    <div class="calculator">
+    <section class="balance pui-nums">
+      <svg viewBox="0 0 400 320" aria-hidden="true">
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(0 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(4.28 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(8.56 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(12.84 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(17.12 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(21.400000000000002 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(25.68 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(29.96 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(34.24 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(38.52 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(42.800000000000004 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(47.080000000000005 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(51.36 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(55.64 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(59.92 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(64.2 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(68.48 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(72.76 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(77.04 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(81.32000000000001 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(85.60000000000001 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(89.88000000000001 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(94.16000000000001 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(98.44000000000001 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(102.72 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(107 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(111.28 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(115.56 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(119.84 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(124.12 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(128.4 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(132.68 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(136.96 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(141.24 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(145.52 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(149.8 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(154.08 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(158.36 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(162.64000000000001 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(166.92000000000002 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(171.20000000000002 320 90)"/>
+        <ellipse cx="320" cy="90" rx="162" ry="78" transform="rotate(175.48000000000002 320 90)"/>
+      </svg>
+      <span>Still to save</span>
+      <strong id="remaining"></strong>
       <progress aria-label="Savings goal" max="10000"></progress>
+      <div><output id="result" aria-live="polite"></output><span>€3,000 goal</span></div>
+    </section>
+    <section class="pui-card pui-card-normal pui-nums">
       <div id="amount" class="pui-slider-field" data-unit="EUR">
         <label for="saved">Already saved</label>
         <div class="pui-input-box"><span class="pui-affix">&euro;</span><input id="saved" type="text" inputmode="numeric"></div>
@@ -32,6 +81,7 @@
       </div>
       <footer><small id="engine"></small><button class="pui-btn pui-btn-outline pui-btn-sm" type="button" id="reset">Reset</button></footer>
     </section>
+    </div>
   </main>
   <script type="module" src="./goal.js"></script>
 </body>
