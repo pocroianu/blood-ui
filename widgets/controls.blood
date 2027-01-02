@@ -23,6 +23,7 @@ pub fn theme_selector<M: std.Storable>(mut v: web.View<M>, selected: str, labels
             let label = match mode { "light" => labels.light.clone(), "dark" => labels.dark.clone(), _ => labels.system.clone(), }
             v.el("button", class: "pui-theme-option") { v =>
                 v.attr("type", "button")
+                v.attr("data-mode", mode)
                 v.attr("data-bw-value", mode)
                 v.attr("aria-pressed", if mode == selected { "true" } else { "false" })
                 v.on_click(change(mode.clone()))
